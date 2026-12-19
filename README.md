@@ -107,3 +107,15 @@ stay isolated. Frontend tests run with `npm test` from `frontend/`.
 | `JOB_MATCH_LIMIT_PER_MINUTE` / `_PER_DAY` | Per-user scoring limits, default 20 and 200 |
 | `INSTRUCTIONS_LIMIT_PER_MINUTE` / `_PER_DAY` | Per-user limits on instruction extraction, default 10 and 100 |
 | `PROD_SUPABASE_URL` | Supabase project used when `NODE_ENV=production` |
+
+## Archived external workflow
+
+The external application agent scaffolding was removed to focus this release on NUworks.
+Its last complete reference is commit `65f7123a187392fc77bb583c143dd56feb185f98`
+(`git show 65f7123a:backend/src/agents/jobGraph/graph.ts`). This includes the LangGraph
+job graph, agent slots and scheduler, human request inbox, and agent worker.
+
+NUworks analysis now returns its result directly from `POST /me/jobs/analyze`;
+there is no agent-run polling endpoint or separate agent worker. Employer-required
+follow-up tasks remain supported. Existing databases may retain unused agent tables;
+this cleanup does not delete deployed data.

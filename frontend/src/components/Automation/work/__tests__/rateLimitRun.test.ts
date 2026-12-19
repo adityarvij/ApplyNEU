@@ -13,13 +13,17 @@ vi.mock('../../../../lib/api', () => {
           preferences: { job_match: 'medium', wait_for_approval: false, job_types: ['Co-op'], unpaid_roles: false, recent_jobs: true, interests: [] },
           profile: { grad_year: 2027 },
         })
-        if (path.includes('/jobs/analyze/')) return json({ run_id: 'r1', ...(polls.queue.shift() ?? { status: 'done', decision: 'APPLY', employer_instructions: [] }) })
         if (path.includes('/tasks')) return json([])
         return json({})
       }),
       post: vi.fn(async (path: string) => {
         if (path.includes('/jobs/add')) return json({ job_id: 'j1' })
-        if (path.includes('/jobs/analyze')) return json({ run_id: 'r1', status: 'queued' })
+        if (path.includes('/jobs/analyze')) {
+          const next = polls.queue.shift()
+          if (typeof next?.retry_after === 'number') return { ...json({}), ok: false, status: 429, headers: new Headers({ 'Retry-After': String(next.retry_after) }) }
+          if (next?.status === 'failed') return { ...json({}), ok: false, status: 500 }
+          return json({ decision: 'APPLY', employer_instructions: [] })
+        }
         if (path.includes('/applications')) return json({ application_id: 'a1' })
         return json({})
       }),
@@ -66,19 +70,17 @@ const run = async () => {
     logs: getState().logs,
     status: getState().status,
     analyzed: calls.filter(c => c[0].includes('/jobs/analyze')).length,
-    cancelled: calls.filter(c => c[0].includes('/me/agents/r1/cancel')).length,
     applications: calls.filter(c => c[0].includes('/applications')).length,
   }
 }
 
 describe('model call rate limit during a run', () => {
-  it('cancels the run and stops with a clear message when the daily limit is hit', async () => {
+  it('stops with a clear message when the daily limit is hit', async () => {
     polls.queue = [{ status: 'queued', retry_after: 32400 }]
 
-    const { logs, status, analyzed, applications, cancelled } = await run()
+    const { logs, status, analyzed, applications } = await run()
 
     expect(analyzed).toBe(1)
-    expect(cancelled).toBe(1)
     expect(applications).toBe(0)
     expect(status).toBe('idle')
     expect(logs.some(l => l.includes('Daily review limit reached. Stopping run. You can start again in about 9h.'))).toBe(true)
@@ -87,21 +89,20 @@ describe('model call rate limit during a run', () => {
   })
 
   it('waits out a short limit on the same run instead of skipping the job', async () => {
-    polls.queue = [{ status: 'queued', retry_after: 30 }]
+    polls.queue = [{ status: 'queued', retry_after: 0 }]
 
-    const { logs, analyzed, applications, cancelled } = await run()
+    const { logs, analyzed, applications } = await run()
 
-    expect(analyzed).toBe(1)
-    expect(cancelled).toBe(0)
+    expect(analyzed).toBe(2)
     expect(applications).toBeGreaterThan(0)
-    expect(logs.some(l => l.includes('Rate limited. Waiting 30s before retrying...'))).toBe(true)
+    expect(logs.some(l => l.includes('Rate limited. Waiting 0s before retrying...'))).toBe(true)
     expect(logs.some(l => l.includes('Decision request failed'))).toBe(false)
   })
 })
 
-describe('polling the run', () => {
-  it('keeps polling until the run finishes and applies, without waiting on agent slots', async () => {
-    polls.queue = [{ status: 'queued', retry_after: null }, { status: 'running' }]
+describe('direct analysis', () => {
+  it('applies after receiving a successful analysis', async () => {
+    polls.queue = []
 
     const { logs, analyzed, applications } = await run()
 

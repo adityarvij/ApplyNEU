@@ -1,42 +1,12 @@
-import { api } from '../../../lib/api'
-import { addLog } from './automationStore'
-import { sleep } from './pacing'
-import { formatWait, MAX_WAIT_SECONDS, retryAfterSeconds } from './rateLimit'
-
-const POLL_MS = 2000
-const SETTLED = ['done', 'waiting_for_you']
-const ENDED = ['failed', 'cancelled', 'handed_off']
+import { postWithRateLimit, retryAfterSeconds } from './rateLimit'
 
 export type JobAnalysis =
   | { ok: true; data: { decision?: string; employer_instructions?: unknown; [key: string]: unknown } }
   | { ok: false; status: number; retryAfter?: number }
 
-/**
- * Queues the posting's analysis and waits until the backend's agent has run it. A
- * rate limit short enough to sit through is waited out; a longer one cancels the run and comes
- * back as a 429 so the caller can stop.
- */
+/** Analyze a NUworks posting, waiting out short model rate limits before retrying. */
 export const analyzeJob = async (body: { job_description: string; company: string; title: string }): Promise<JobAnalysis> => {
-  const resp = await api.post('/me/jobs/analyze', body)
+  const resp = await postWithRateLimit('/me/jobs/analyze', body)
   if (!resp.ok) return { ok: false, status: resp.status, retryAfter: retryAfterSeconds(resp) }
-  const { run_id } = await resp.json()
-
-  let loggedLimit = false
-  while (true) {
-    const poll = await api.get(`/me/jobs/analyze/${run_id}`)
-    if (!poll.ok) return { ok: false, status: poll.status }
-    const data = await poll.json()
-    if (SETTLED.includes(data.status)) return { ok: true, data }
-    if (ENDED.includes(data.status)) return { ok: false, status: 500 }
-
-    if (typeof data.retry_after === 'number') {
-      if (data.retry_after > MAX_WAIT_SECONDS) {
-        await api.post(`/me/agents/${run_id}/cancel`).catch(() => null)
-        return { ok: false, status: 429, retryAfter: data.retry_after }
-      }
-      if (!loggedLimit) addLog(`Rate limited. Waiting ${formatWait(data.retry_after)} before retrying...`)
-      loggedLimit = true
-    }
-    await sleep(POLL_MS)
-  }
+  return { ok: true, data: await resp.json() }
 }

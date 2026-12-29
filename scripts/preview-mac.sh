@@ -26,6 +26,7 @@ cp -R frontend/dist "$dest/frontend/"
 node -e 'const {name,version,main}=require("./package.json"); console.log(JSON.stringify({name,version,main,productName:"ApplyNEU"}))' > "$dest/package.json"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
-mkdir -p website/out
+output=${PREVIEW_OUTPUT:-website/out}
+mkdir -p "$output"
 ditto -c -k --keepParent "$app" "$work/ApplyNEU-arm64.zip"
-mv "$work/ApplyNEU-arm64.zip" website/out/
+mv "$work/ApplyNEU-arm64.zip" "$output/"

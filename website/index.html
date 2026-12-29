@@ -1,39 +1,67 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ApplyNEU · Co-op applications for NUworks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApplyNEU — Your NUworks co-op tracker for Mac</title>
+<meta name="description" content="Find NUworks roles that fit your resume, review applications and track follow-ups in ApplyNEU for Mac.">
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#f9f8f3;color:#192b25;font:17px/1.55 system-ui;max-width:1280px;padding:0 5%}
-nav,header,.row,aside div,footer{display:flex;align-items:center;justify-content:space-between;gap:18px}
-nav,footer{padding:24px 0;border-bottom:1px solid #c8cec6}nav b{font-size:23px;letter-spacing:-1px}b i{display:inline-block;background:#db502e;color:white;padding:0 9px;border-radius:9px;margin-right:7px}
-a{color:inherit;font-weight:600}header{padding:9% 0;gap:6%}article{flex:1}
-h1{font:normal clamp(54px,6vw,90px)/.99 Georgia;letter-spacing:-.055em;margin:24px 0}em{color:#c54224}
-p{max-width:46ch;color:#475c53}small{display:block;font:13px/1.6 system-ui}label,summary{font-weight:600;cursor:pointer}
-.button{display:inline-block;background:#173e32;color:white;padding:16px 23px;border-radius:12px;text-decoration:none;margin:15px 0 10px}.button:hover{background:#29614f}
-aside{width:46%;background:#d9e5cd;border-radius:28px;padding:5% 3%;background-image:radial-gradient(#b5c7aa 1px,transparent 1px);background-size:15px 15px}
-section{background:#fffef9;border:1px solid #bac8ba;box-shadow:0 15px 25px #244b3420;border-radius:17px;padding:6%;transform:rotate(-3deg)}
-aside div{padding:19px 0;border-top:1px solid #ddd;font-size:14px}h2{letter-spacing:-1px}span{background:#e5efd9;border-radius:24px;padding:6px 11px;font-size:12px;white-space:nowrap}div:last-child span{background:#ffe5d1}
-details{border-block:1px solid #c8cec6;padding:22px 0}footer{font-size:13px;border:0}code{overflow-wrap:anywhere}li{margin:10px}
-@media(max-width:790px){header{display:block}aside{width:100%;margin-top:35px;padding:10% 6%}nav{font-size:14px}aside div{gap:8px}}
+*{box-sizing:border-box}
+body{margin:0;color:#111;background:white;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+nav,footer,.row,.bar,.title{display:flex;align-items:center;justify-content:space-between}
+nav,footer{width:min(1120px,90%);margin:auto;height:80px;font-size:14px;gap:26px}
+nav{border-bottom:1px solid #eee}
+.brand,.download{display:inline-flex;align-items:center;gap:10px}
+.brand{font-size:21px;font-weight:680;letter-spacing:-1px;margin-right:auto}
+header{text-align:center;padding:clamp(66px,8vw,115px) 18px 68px}
+h1{font-size:clamp(42px,6.4vw,88px);line-height:1;letter-spacing:-.072em;margin:0;font-weight:650}
+p{color:#595959;margin:24px auto 30px;max-width:540px;font-size:clamp(17px,2vw,20px);letter-spacing:-.025em;text-wrap:balance}
+.download{background:#111;color:white;border-radius:10px;padding:15px 24px;font-weight:600;font-size:16px;box-shadow:0 3px 7px #0002}
+.download:hover{background:#333;text-decoration:none}
+small{display:block;color:#666;margin-top:13px;font-size:13px}
+section{background:radial-gradient(#ddd .8px,transparent 1px) center/14px 14px,#fafafa;border-block:1px solid #eee;padding:55px 5%}
+article{max-width:890px;margin:auto;border:1px solid #d5d5d5;border-radius:16px;background:white;box-shadow:0 20px 50px #0001,0 3px 8px #0001;overflow:hidden}
+.bar{font:12px system-ui;color:#666;background:#fafafa;border-bottom:1px solid #eee;padding:13px 20px}
+.dots{width:10px;height:10px;border-radius:50%;background:#ccc;box-shadow:16px 0 #ccc,32px 0 #ccc}
+.bar:after{content:"";width:10px}
+.inner{padding:3% 5%}
+h2{font-size:25px;letter-spacing:-1px;margin:6px 0 16px}
+.row{border-top:1px solid #eee;padding:17px 0;gap:14px}
+.row b{margin-right:auto;letter-spacing:-.3px}
+.row small{margin:1px 0 0;font-weight:400}
+i{display:grid;place-items:center;background:#111;color:white;border-radius:10px;width:40px;height:40px;font:bold 20px Georgia}
+.row:nth-child(3) i{background:#eee;color:black;border-radius:50%}
+span{font-size:12px;padding:5px 12px;background:#f3f3f3;border-radius:20px;white-space:nowrap}
+.row:nth-child(2) span{background:#111;color:white}
+#setup{margin:72px auto;width:min(90%,700px)}
+li{margin:12px 0;color:#444}
+footer{border-top:1px solid #eee;color:#666;font-size:13px}
+@media(max-width:560px){nav,footer{gap:14px;font-size:12px}.brand{font-size:18px}.row{font-size:13px;gap:8px}.row i{display:none}span{font-size:11px;padding:4px 8px}section{padding:30px 4%}h2{font-size:21px}}
 </style>
-<nav><b><i>↗</i>ApplyNEU</b><a href="#setup">Setup guide ↓</a></nav>
-<header><article>
-<small>NUWORKS &nbsp; / &nbsp; MAC PREVIEW</small>
-<h1>Your co-op search,<br><em>in one place.</em></h1>
-<p>Match NUworks postings to your resume, review applications before they go out, and track the extra steps employers ask for.</p>
-<a class="button" download href="out/ApplyNEU-arm64.zip">↓ &nbsp; Download for Mac</a>
-<small>Apple Silicon · Local developer preview<br>Requires a running ApplyNEU backend. Not notarized.</small>
-</article>
-<aside aria-label="Illustrative application tracker"><section>
-<small>EXAMPLE WORKSPACE</small><h2>My applications</h2>
-<div><b>Software Engineering Co-op<small>Boston, MA</small></b><span>For review</span></div>
-<div><b>Data Analyst Co-op<small>Cambridge, MA</small></b><span>Applied ✓</span></div>
-<div><b>Product Design Co-op<small>Send a portfolio</small></b><span>Follow up</span></div>
-</section></aside></header>
-<details id="setup" open><summary>Set up the developer preview</summary>
-<ol><li>On a Mac with the configured ApplyNEU repository, start Docker Desktop and run <code>docker compose up -d --build</code> in the project folder. Check that <a href="http://localhost:8080/readyz">the API</a> reports Postgres and Redis as healthy.</li>
-<li>Unzip the download and open ApplyNEU. macOS may block this developer build. If so, run <code>npm run dev</code> from the configured project instead.</li>
-<li>Sign in, add your resume, and choose your preferences. Turn on application review before starting your first search.</li></ol></details>
-<footer>ApplyNEU · Independent student project<a href="#top">Back to top ↑</a></footer>
-</html>
+</head>
+<body id="top">
+<nav><a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 24 23 9M10 9h13v13" fill="none" stroke="white" stroke-width="3.5"/></svg>ApplyNEU</a>
+<a href="#setup">Setup</a><a href="https://github.com/adityarvij/ApplyNEU">GitHub ↗</a></nav>
+<main>
+<header>
+<h1>Your co-op search,<br>in one place.</h1>
+<p>Match your resume to NUworks roles, review applications, and keep track of every follow-up.</p>
+<a class="download" href="https://github.com/adityarvij/ApplyNEU/releases/download/v1.0.0-preview.1/ApplyNEU-arm64.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for Mac</a>
+<small>Apple silicon · Preview · Not notarized</small>
+</header>
+<section aria-label="Example application tracker">
+<article><div class="bar"><div class="dots"></div>ApplyNEU &nbsp; / &nbsp; Example workspace</div>
+<div class="inner"><h2>Applications</h2>
+<div class="row"><i>A</i><b>Software Engineering Co-op<small>Atlas · Boston, MA</small></b><span>Ready for review</span></div>
+<div class="row"><i>F</i><b>Product Design Co-op<small>Form · Send portfolio</small></b><span>Follow up</span></div>
+<div class="row"><i>N</i><b>Data Analyst Co-op<small>North · Cambridge, MA</small></b><span>✓ Applied</span></div>
+</div></article>
+</section>
+<div id="setup"><h2>Get started on your Mac</h2>
+<ol><li>Download and unzip ApplyNEU on a Mac with Apple silicon.</li>
+<li>Move ApplyNEU to Applications and open it. This preview hasn’t been notarized by Apple, so macOS may block it.</li>
+<li>Sign in, add your resume, and set your search preferences. Connect to NUworks to start reviewing roles.</li></ol></div>
+</main>
+<footer>Independent student project · Unaffiliated with Northeastern University<a href="#top">Back to top ↑</a></footer>
+</body></html>

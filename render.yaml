@@ -126,3 +126,11 @@ services:
           type: web
           name: applyneu-api
           envVarKey: S3_BUCKET_NAME
+
+  - type: web
+    name: applyneu
+    runtime: static
+    branch: main
+    rootDir: website
+    buildCommand: mkdir -p public && cp index.html public/
+    staticPublishPath: ./public

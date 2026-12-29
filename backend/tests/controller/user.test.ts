@@ -2,7 +2,6 @@ import { jest, describe, it, expect, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import { AppError } from '../../src/errors/AppError.ts';
 
-const addUser = jest.fn<(user_id: string, first_name: string, last_name: string, grad_year: number) => Promise<any>>();
 const getUser = jest.fn<(user_id: string) => Promise<any>>();
 const updateUser = jest.fn<(user_id: string, first_name?: string, last_name?: string, grad_year?: number) => Promise<any>>();
 const getUserApplicationStats = jest.fn<(user_id: string) => Promise<any>>();
@@ -13,7 +12,6 @@ const authenticate = jest.fn((req: any, _res: any, next: any) => {
 });
 
 jest.unstable_mockModule('../../src/services/user/user.service.ts', () => ({
-  addUser,
   getUser,
   updateUser,
 }));
@@ -46,7 +44,6 @@ const rejectAuth = () =>
   );
 
 beforeEach(() => {
-  addUser.mockReset();
   getUser.mockReset();
   updateUser.mockReset();
   getUserApplicationStats.mockReset();
@@ -57,91 +54,10 @@ beforeEach(() => {
   });
 });
 
-describe('POST /users/new', () => {
-  it('returns 200 and the created user on valid input', async () => {
-    const created = { ...validUserBody };
-    addUser.mockResolvedValue(created);
-
+describe('removed signup endpoint', () => {
+  it('returns 404 because Supabase provisions users through its trigger', async () => {
     const res = await request(app).post('/users/new').send(validUserBody);
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual(created);
-    expect(addUser).toHaveBeenCalledWith(USER_ID, 'Ada', 'Lovelace', 2026);
-  });
-
-  it('ignores extra body fields and only forwards the known fields', async () => {
-    addUser.mockResolvedValue({ ...validUserBody });
-
-    const res = await request(app)
-      .post('/users/new')
-      .send({ ...validUserBody, role: 'admin', extra: true });
-
-    expect(res.status).toBe(200);
-    expect(addUser).toHaveBeenCalledWith(USER_ID, 'Ada', 'Lovelace', 2026);
-  });
-
-  it.each(['user_id', 'first_name', 'last_name'])(
-    'returns 400 when %s is missing',
-    async (field) => {
-      const body: Record<string, unknown> = { ...validUserBody };
-      delete body[field];
-
-      const res = await request(app).post('/users/new').send(body);
-
-      expect(res.status).toBe(400);
-      expect(res.body.message).toBe(`${field} is required.`);
-      expect(addUser).not.toHaveBeenCalled();
-    }
-  );
-
-  it.each([undefined, 0, 1999, 2041, 'soon'])(
-    'returns 400 when grad_year is %s',
-    async (grad_year) => {
-      const body: Record<string, unknown> = { ...validUserBody, grad_year };
-      if (grad_year === undefined) delete body.grad_year;
-
-      const res = await request(app).post('/users/new').send(body);
-
-      expect(res.status).toBe(400);
-      expect(res.body.message).toBe('grad_year must be between 2000 and 2040.');
-      expect(addUser).not.toHaveBeenCalled();
-    }
-  );
-
-  it('returns 400 when the body is empty', async () => {
-    const res = await request(app).post('/users/new').send({});
-
-    expect(res.status).toBe(400);
-    expect(res.body.message).toBe('user_id is required.');
-    expect(addUser).not.toHaveBeenCalled();
-  });
-
-  it('does not require authentication (signup happens before the user has a session)', async () => {
-    rejectAuth();
-    addUser.mockResolvedValue({ ...validUserBody });
-
-    const res = await request(app).post('/users/new').send(validUserBody);
-
-    expect(res.status).toBe(200);
-    expect(authenticate).not.toHaveBeenCalled();
-  });
-
-  it('propagates an AppError status from the service', async () => {
-    addUser.mockRejectedValue(new AppError(409, 'User already exists.'));
-
-    const res = await request(app).post('/users/new').send(validUserBody);
-
-    expect(res.status).toBe(409);
-    expect(res.body.message).toBe('User already exists.');
-  });
-
-  it('returns 500 when the service throws a non-AppError', async () => {
-    addUser.mockRejectedValue(new Error('db down'));
-
-    const res = await request(app).post('/users/new').send(validUserBody);
-
-    expect(res.status).toBe(500);
-    expect(res.body.message).toBe('Internal server error.');
+    expect(res.status).toBe(404);
   });
 });
 

@@ -2,6 +2,7 @@ import express, { type Response } from 'express';
 import { addJob } from '../services/job.service.ts';
 import { analyzeJob } from '../services/jobRun/jobRun.service.ts';
 import type { AddJobRequest, SendJobDescriptionRequest } from '../types/jobs.ts';
+import { authenticate } from './middleware/authenticate.ts';
 import { validateAddJob, validateSendJobDescription } from './middleware/validators/job.validate.ts';
 import asyncHandler from './middleware/handlers/asyncHandler.ts';
 
@@ -15,7 +16,7 @@ const jobController = (): express.Router => {
         res.status(200).json(result);
     };
 
-    router.post('/add', validateAddJob, asyncHandler(addJobRoute));
+    router.post('/add', authenticate, validateAddJob, asyncHandler(addJobRoute));
 
     return router;
 };

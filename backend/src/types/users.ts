@@ -9,10 +9,6 @@ export interface PostUserObject {
   grad_year: number;
 }
 
-export interface PostUserRequest extends Request {
-  body: PostUserObject;
-}
-
 export interface PutUserRequest extends Request {
   body: Partial<Pick<PostUserObject, 'first_name' | 'last_name' | 'grad_year'>>;
 }
@@ -29,5 +25,3 @@ export interface UpdatePreferencesBody {
 export type UpdatePreferencesRequest = Request<Record<string, never>, unknown, UpdatePreferencesBody>;
 export type UpdateJobTypesRequest = Request<Record<string, never>, unknown, { job_types: string[] }>;
 export type UpdateInterestsRequest = Request<Record<string, never>, unknown, { interests: string[] }>;
-
-export type PostUserResponse = PostUserObject | { error: string };

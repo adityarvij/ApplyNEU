@@ -61,6 +61,7 @@ tag="v$(node -p 'require("./package.json").version')"
 gh release create "$tag" "$zip" --target "$(git rev-parse HEAD)" --title "ApplyNEU $tag for Apple silicon" --notes "Notarized Mac build. SHA-256: $(shasum -a 256 "$zip" | cut -d' ' -f1)"
 curl -fsSL --retry 3 "https://github.com/adityarvij/ApplyNEU/releases/download/$tag/$name" -o "$work/download.zip"
 cmp "$zip" "$work/download.zip"
+sed -i '' '/<!-- preview-start -->/,/<!-- preview-end -->/d' website/index.html
 sed -E -i '' "s@releases/download/[^/]+/@releases/download/$tag/@; s/Preview · Not notarized/Notarized by Apple/; s/This preview hasn’t been notarized by Apple, so macOS may block it./Confirm that you want to open ApplyNEU when prompted./" website/index.html
 git add website/index.html
 git commit -m "Link verified Mac release $tag" -- website/index.html

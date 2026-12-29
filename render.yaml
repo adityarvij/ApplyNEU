@@ -1,0 +1,128 @@
+# Production backend on Render: API, resume worker and Redis.
+# Postgres and auth live in the prod Supabase project.
+#
+# Values marked `sync: false` are secrets. Render asks for them when the Blueprint is
+# first created. The worker copies them from the API, so each is entered once.
+
+services:
+  - type: keyvalue
+    name: applyneu-redis
+    region: oregon
+    plan: free
+    # BullMQ keeps its queue here, so keys must never be evicted.
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # Internal connections only
+
+  - type: web
+    name: applyneu-api
+    runtime: docker
+    region: oregon
+    plan: 0.5c-512mb
+    branch: main
+    rootDir: backend
+    healthCheckPath: /readyz
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: TRUST_PROXY
+        value: '1'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: applyneu-redis
+          property: connectionString
+      - key: PROD_SUPABASE_URL
+        value: https://vhtfoqgssqsgqrlizfck.supabase.co
+      - key: DB_HOST # Supabase transaction pooler host
+        sync: false
+      - key: DB_PORT
+        value: '6543'
+      - key: DB_NAME
+        value: postgres
+      - key: DB_USER
+        value: postgres.vhtfoqgssqsgqrlizfck
+      - key: DB_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AWS_REGION
+        value: us-east-2
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_BUCKET_NAME
+        sync: false
+
+  - type: worker
+    name: applyneu-worker
+    runtime: docker
+    region: oregon
+    plan: 0.5c-512mb
+    branch: main
+    rootDir: backend
+    dockerCommand: node --import tsx src/workers/resumeEnrichmentWorker.ts
+    autoDeployTrigger: checksPass
+    # Lets the worker finish a model call before it is stopped.
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: applyneu-redis
+          property: connectionString
+      - key: PROD_SUPABASE_URL
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: PROD_SUPABASE_URL
+      - key: DB_HOST
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: DB_HOST
+      - key: DB_PORT
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: DB_PORT
+      - key: DB_NAME
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: DB_NAME
+      - key: DB_USER
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: DB_USER
+      - key: DB_PASSWORD
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: DB_PASSWORD
+      - key: ANTHROPIC_API_KEY
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: ANTHROPIC_API_KEY
+      - key: AWS_REGION
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: AWS_REGION
+      - key: AWS_ACCESS_KEY_ID
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: AWS_ACCESS_KEY_ID
+      - key: AWS_SECRET_ACCESS_KEY
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: AWS_SECRET_ACCESS_KEY
+      - key: S3_BUCKET_NAME
+        fromService:
+          type: web
+          name: applyneu-api
+          envVarKey: S3_BUCKET_NAME

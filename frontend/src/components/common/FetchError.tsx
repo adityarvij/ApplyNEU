@@ -6,7 +6,7 @@ import { expireSession, refreshAccessToken } from '../../lib/session'
 // Only our own backend calls get the global error handling. Third-party fetches
 // (Supabase auth, external URLs) manage their own retries/errors, so a transient
 // network blip during e.g. getUser() must not hijack the whole app to /error.
-const API_BASE = 'http://localhost:8080'
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 const requestUrl = (input: unknown): string => {
   if (typeof input === 'string') return input

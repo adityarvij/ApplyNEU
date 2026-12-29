@@ -73,7 +73,7 @@ function createWindow() {
   })
 
   if (isDev) {
-    win.loadURL('http://localhost:5173');
+    win.loadURL('http://localhost:5178');
     win.webContents.openDevTools();
   } else {
     win.loadFile(path.join(__dirname, '../frontend/dist/index.html'));

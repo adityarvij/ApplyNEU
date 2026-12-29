@@ -230,6 +230,15 @@ describe('POST /jobs/add', () => {
   const url = '/jobs/add';
   const validBody = { company: COMPANY, title: TITLE, description: 'A great role.' };
 
+  it('returns 401 without calling the service when not signed in', async () => {
+    rejectAuth();
+
+    const res = await request(app).post(url).send(validBody);
+
+    expect(res.status).toBe(401);
+    expect(addJob).not.toHaveBeenCalled();
+  });
+
   it('returns 200 and the created job on valid input', async () => {
     const created = { job_id: 'job-1', ...validBody };
     addJob.mockResolvedValue(created);

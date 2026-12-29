@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ApplyNEU · Co-op applications for NUworks</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f9f8f3;color:#192b25;font:17px/1.55 system-ui;max-width:1280px;padding:0 5%}
+nav,header,.row,aside div,footer{display:flex;align-items:center;justify-content:space-between;gap:18px}
+nav,footer{padding:24px 0;border-bottom:1px solid #c8cec6}nav b{font-size:23px;letter-spacing:-1px}b i{display:inline-block;background:#db502e;color:white;padding:0 9px;border-radius:9px;margin-right:7px}
+a{color:inherit;font-weight:600}header{padding:9% 0;gap:6%}article{flex:1}
+h1{font:normal clamp(54px,6vw,90px)/.99 Georgia;letter-spacing:-.055em;margin:24px 0}em{color:#c54224}
+p{max-width:46ch;color:#475c53}small{display:block;font:13px/1.6 system-ui}label,summary{font-weight:600;cursor:pointer}
+.button{display:inline-block;background:#173e32;color:white;padding:16px 23px;border-radius:12px;text-decoration:none;margin:15px 0 10px}.button:hover{background:#29614f}
+aside{width:46%;background:#d9e5cd;border-radius:28px;padding:5% 3%;background-image:radial-gradient(#b5c7aa 1px,transparent 1px);background-size:15px 15px}
+section{background:#fffef9;border:1px solid #bac8ba;box-shadow:0 15px 25px #244b3420;border-radius:17px;padding:6%;transform:rotate(-3deg)}
+aside div{padding:19px 0;border-top:1px solid #ddd;font-size:14px}h2{letter-spacing:-1px}span{background:#e5efd9;border-radius:24px;padding:6px 11px;font-size:12px;white-space:nowrap}div:last-child span{background:#ffe5d1}
+details{border-block:1px solid #c8cec6;padding:22px 0}footer{font-size:13px;border:0}code{overflow-wrap:anywhere}li{margin:10px}
+@media(max-width:790px){header{display:block}aside{width:100%;margin-top:35px;padding:10% 6%}nav{font-size:14px}aside div{gap:8px}}
+</style>
+<nav><b><i>↗</i>ApplyNEU</b><a href="#setup">Setup guide ↓</a></nav>
+<header><article>
+<small>NUWORKS &nbsp; / &nbsp; MAC PREVIEW</small>
+<h1>Your co-op search,<br><em>in one place.</em></h1>
+<p>Match NUworks postings to your resume, review applications before they go out, and track the extra steps employers ask for.</p>
+<a class="button" download href="out/ApplyNEU-arm64.zip">↓ &nbsp; Download for Mac</a>
+<small>Apple Silicon · Local developer preview<br>Requires a running ApplyNEU backend. Not notarized.</small>
+</article>
+<aside aria-label="Illustrative application tracker"><section>
+<small>EXAMPLE WORKSPACE</small><h2>My applications</h2>
+<div><b>Software Engineering Co-op<small>Boston, MA</small></b><span>For review</span></div>
+<div><b>Data Analyst Co-op<small>Cambridge, MA</small></b><span>Applied ✓</span></div>
+<div><b>Product Design Co-op<small>Send a portfolio</small></b><span>Follow up</span></div>
+</section></aside></header>
+<details id="setup" open><summary>Set up the developer preview</summary>
+<ol><li>On a Mac with the configured ApplyNEU repository, start Docker Desktop and run <code>docker compose up -d --build</code> in the project folder. Check that <a href="http://localhost:8080/readyz">the API</a> reports Postgres and Redis as healthy.</li>
+<li>Unzip the download and open ApplyNEU. macOS may block this developer build. If so, run <code>npm run dev</code> from the configured project instead.</li>
+<li>Sign in, add your resume, and choose your preferences. Turn on application review before starting your first search.</li></ol></details>
+<footer>ApplyNEU · Independent student project<a href="#top">Back to top ↑</a></footer>
+</html>

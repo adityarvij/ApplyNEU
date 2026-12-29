@@ -8,7 +8,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
-import userController, { meUserController } from './controller/user.controller.ts';
+import { meUserController } from './controller/user.controller.ts';
 import resumeController, { meResumeController } from './controller/resume.controller.ts';
 import jobController, { meJobController } from './controller/job.controller.ts';
 import taskController, { meTaskController } from './controller/task.controller.ts';
@@ -77,7 +77,6 @@ app.use(healthRouter());
 app.use(cors({ exposedHeaders: ['Retry-After'] }));
 app.use(express.json());
 
-app.use('/users', userController());
 app.use('/resumes', resumeController());
 app.use('/jobs', jobController());
 app.use('/tasks', taskController());
